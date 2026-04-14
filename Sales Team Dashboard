@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proactive Supply Chain Group — Sales Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#0d0f14; --bg2:#13161e; --bg3:#1a1e29;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --text:#f0f2f7; --text2:#8b90a0; --text3:#555a6e;
+  --accent:#c0392b; --accent2:#a93226;
+  --green:#2ecc8f; --amber:#f5a623; --red:#e85757;
+  --purple:#9b7fff; --teal:#2dd4bf; --gold:#fbbf24;
+}
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* ── Header ── */
+.header { background:var(--bg2); border-bottom:1px solid var(--border); padding:14px 32px; display:flex; align-items:center; justify-content:space-between; }
+.header-left { display:flex; align-items:center; gap:16px; }
+.logo-img { height:52px; width:auto; }
+.header-divider { width:1px; height:40px; background:var(--border2); }
+.header-title { font-size:17px; font-weight:600; letter-spacing:-0.3px; }
+.header-sub { font-size:12px; color:var(--text2); margin-top:2px; }
+.header-right { display:flex; align-items:center; gap:10px; }
+.month-select { background:var(--bg3); border:1px solid var(--border2); color:var(--text); padding:7px 12px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer; }
+.import-btn { background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:6px; transition:background 0.15s; }
+.import-btn:hover { background:var(--accent2); }
+
+/* ── Layout ── */
+.main { padding:24px 32px; max-width:1400px; margin:0 auto; }
+.section-title { font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text3); margin-bottom:12px; margin-top:24px; }
+
+/* ── Summary cards ── */
+.summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.metric-card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+.metric-label { font-size:11px; color:var(--text2); font-weight:500; letter-spacing:0.3px; margin-bottom:5px; }
+.metric-value { font-size:24px; font-weight:600; letter-spacing:-0.5px; }
+.metric-sub { font-size:11px; color:var(--text2); margin-top:4px; }
+.c-accent{color:var(--accent);} .c-green{color:var(--green);} .c-amber{color:var(--amber);} .c-purple{color:var(--purple);}
+.trend { display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:500; padding:2px 7px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+.trend-up{background:rgba(46,204,143,0.15);color:var(--green);}
+.trend-down{background:rgba(232,87,87,0.15);color:var(--red);}
+.trend-flat{background:rgba(139,144,160,0.15);color:var(--text2);}
+
+/* ── Tabs ── */
+.tabs { display:flex; gap:2px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:4px; width:fit-content; margin-bottom:18px; }
+.tab { padding:7px 16px; border-radius:7px; font-size:13px; cursor:pointer; color:var(--text2); transition:all 0.15s; }
+.tab.active { background:var(--bg3); color:var(--text); font-weight:500; }
+.tab:hover:not(.active) { color:var(--text); }
+
+/* ── Leaderboard ── */
+.leaderboard { background:var(--bg2); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+.lb-header { display:grid; grid-template-columns:36px 1fr 130px 130px 100px 130px 80px; padding:10px 20px; font-size:11px; color:var(--text3); font-weight:500; letter-spacing:0.5px; text-transform:uppercase; border-bottom:1px solid var(--border); }
+.lb-row { display:grid; grid-template-columns:36px 1fr 130px 130px 100px 130px 80px; padding:13px 20px; align-items:center; border-bottom:1px solid var(--border); transition:background 0.12s; cursor:pointer; }
+.lb-row:last-child{border-bottom:none;} .lb-row:hover{background:var(--bg3);}
+.rank-badge { width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; }
+.rank-1{background:rgba(251,191,36,0.15);color:var(--gold);}
+.rank-2{background:rgba(156,163,175,0.15);color:#9ca3af;}
+.rank-3{background:rgba(180,120,60,0.15);color:#cd7c45;}
+.rank-n{background:var(--bg3);color:var(--text2);}
+.rep-name-cell { display:flex; align-items:center; gap:10px; }
+.rep-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.rep-name { font-size:14px; font-weight:500; }
+.lb-val { font-size:14px; font-weight:500; font-family:'DM Mono',monospace; }
+.lb-val-sub { font-size:11px; color:var(--text2); margin-top:1px; }
+.quota-wrap { display:flex; align-items:center; gap:8px; }
+.quota-bar-bg { flex:1; height:5px; background:var(--bg3); border-radius:3px; overflow:hidden; }
+.quota-bar-fill { height:100%; border-radius:3px; }
+.quota-pct { font-size:12px; font-weight:600; font-family:'DM Mono',monospace; min-width:36px; text-align:right; }
+.sortable { cursor:pointer; user-select:none; }
+.sortable:hover{color:var(--text);}
+.mom-cell { font-size:12px; font-family:'DM Mono',monospace; }
+
+/* ── Rep Cards ── */
+.rep-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.rep-card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:18px 20px; }
+.rep-card-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.rep-avatar { width:36px; height:36px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; color:#fff; flex-shrink:0; }
+.rep-card-name { font-size:14px; font-weight:600; }
+.rep-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.rep-stat { background:var(--bg3); border-radius:8px; padding:9px 11px; cursor:pointer; transition:all 0.15s; border:1px solid transparent; }
+.rep-stat:hover { border-color:var(--border2); background:var(--bg2); }
+.rep-stat-label { font-size:10px; color:var(--text3); font-weight:500; letter-spacing:0.3px; text-transform:uppercase; }
+.rep-stat-value { font-size:15px; font-weight:600; margin-top:3px; font-family:'DM Mono',monospace; }
+.rep-stat-hint { font-size:9px; color:var(--text3); margin-top:3px; }
+.rep-stat-caveat { font-size:9px; color:var(--text3); margin-top:2px; font-style:italic; }
+.rep-stat-transload { background:rgba(45,212,191,0.07); border:1px solid rgba(45,212,191,0.2) !important; grid-column:1 / -1; cursor:default; }
+.rep-stat-transload:hover { background:rgba(45,212,191,0.07); border-color:rgba(45,212,191,0.2) !important; }
+.rep-quota-section { margin-top:12px; }
+.rep-quota-label { display:flex; justify-content:space-between; font-size:11px; color:var(--text2); margin-bottom:5px; }
+.rep-quota-bar { height:6px; background:var(--bg3); border-radius:4px; overflow:hidden; }
+.rep-quota-fill { height:100%; border-radius:4px; }
+.view-customers-btn { width:100%; margin-top:10px; background:var(--bg3); border:1px solid var(--border2); color:var(--text2); padding:8px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:12px; cursor:pointer; transition:all 0.15s; text-align:center; }
+.view-customers-btn:hover { background:var(--border2); color:var(--text); }
+
+/* ── Division bar inside cards ── */
+.div-bar-row { display:flex; height:6px; border-radius:4px; overflow:hidden; margin-top:8px; gap:1px; }
+.div-bar-seg { height:100%; transition:flex 0.4s ease; }
+.div-legend { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.div-legend-item { display:flex; align-items:center; gap:4px; font-size:10px; color:var(--text2); }
+.div-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+/* ── Charts ── */
+.charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.chart-card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; }
+.chart-title { font-size:13px; font-weight:500; margin-bottom:12px; }
+.rep-filter-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+.rep-filter-btn { padding:4px 12px; border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; border:1px solid; transition:all 0.12s; }
+
+/* ── Trend ── */
+.trend-card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-top:14px; }
+.trend-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:8px; }
+.trend-rep-selector { display:flex; flex-wrap:wrap; gap:6px; }
+.rep-toggle { padding:4px 12px; border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; border:1px solid; transition:all 0.15s; opacity:0.35; }
+.rep-toggle.on { opacity:1; }
+
+/* ── Modals ── */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:100; align-items:center; justify-content:center; padding:20px; }
+.modal-overlay.open { display:flex; }
+/* Detail modal */
+.detail-modal { background:var(--bg2); border:1px solid var(--border2); border-radius:16px; padding:28px 30px; width:660px; max-width:100%; max-height:88vh; overflow-y:auto; }
+.modal-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; }
+.modal-title { font-size:17px; font-weight:600; }
+.modal-subtitle { font-size:12px; color:var(--text2); margin-top:3px; }
+.modal-close { background:var(--bg3); border:1px solid var(--border2); color:var(--text2); padding:5px 13px; border-radius:7px; font-family:'DM Sans',sans-serif; font-size:12px; cursor:pointer; flex-shrink:0; }
+.modal-close:hover { color:var(--text); }
+.modal-tabs { display:flex; gap:2px; background:var(--bg3); border-radius:8px; padding:3px; width:fit-content; margin-bottom:18px; }
+.modal-tab { padding:5px 14px; border-radius:6px; font-size:12px; cursor:pointer; color:var(--text2); transition:all 0.12s; }
+.modal-tab.active { background:var(--bg2); color:var(--text); font-weight:500; }
+/* Customer table */
+.cust-table { width:100%; border-collapse:collapse; font-size:13px; }
+.cust-table th { font-size:10px; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; padding:8px 10px; text-align:left; border-bottom:1px solid var(--border); font-weight:500; }
+.cust-table td { padding:10px 10px; border-bottom:1px solid var(--border); font-family:'DM Mono',monospace; }
+.cust-table tr:last-child td{border-bottom:none;} .cust-table tbody tr:hover td{background:var(--bg3);}
+.cust-bar-wrap { height:5px; background:var(--bg3); border-radius:3px; overflow:hidden; min-width:80px; }
+.cust-bar-fill { height:100%; border-radius:3px; }
+/* Division breakdown in modal */
+.div-breakdown-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px; }
+.div-breakdown-card { background:var(--bg3); border-radius:10px; padding:12px 14px; border-left:3px solid; }
+.div-bc-name { font-size:11px; font-weight:600; letter-spacing:0.5px; margin-bottom:6px; }
+.div-bc-val { font-size:18px; font-weight:600; font-family:'DM Mono',monospace; }
+.div-bc-sub { font-size:11px; color:var(--text2); margin-top:2px; }
+/* Import modal */
+.import-modal { background:var(--bg2); border:1px solid var(--border2); border-radius:16px; padding:28px 30px; width:640px; max-width:100%; max-height:88vh; overflow-y:auto; }
+.import-title { font-size:17px; font-weight:600; margin-bottom:4px; }
+.import-sub { font-size:13px; color:var(--text2); margin-bottom:16px; }
+.file-drop-zone { border:2px dashed var(--border2); border-radius:10px; padding:24px; text-align:center; cursor:pointer; transition:border-color 0.15s; margin-bottom:12px; }
+.file-drop-zone:hover,.file-drop-zone.drag-over { border-color:var(--accent); }
+.file-drop-zone input[type=file] { display:none; }
+.file-drop-label { font-size:13px; color:var(--text2); }
+.file-drop-label b { color:var(--accent); cursor:pointer; }
+.files-queued { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+.file-item { display:flex; align-items:center; justify-content:space-between; background:var(--bg3); border-radius:8px; padding:8px 12px; font-size:12px; }
+.file-item-name { font-weight:500; }
+.file-item-meta { color:var(--text2); font-size:11px; margin-top:2px; }
+.file-item-remove { color:var(--text3); cursor:pointer; font-size:14px; padding:2px 6px; }
+.file-item-remove:hover { color:var(--red); }
+.col-map { background:var(--bg3); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+.col-map-title { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text3); margin-bottom:10px; }
+.col-map-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.col-map-row { display:flex; flex-direction:column; gap:3px; }
+.col-map-label { font-size:11px; color:var(--text2); }
+.col-map-select { background:var(--bg2); border:1px solid var(--border2); color:var(--text); padding:6px 10px; border-radius:7px; font-family:'DM Sans',sans-serif; font-size:12px; cursor:pointer; width:100%; }
+.modal-actions { display:flex; gap:10px; margin-top:4px; justify-content:flex-end; }
+.btn-ghost { background:transparent; border:1px solid var(--border2); color:var(--text2); padding:8px 18px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer; }
+.btn-ghost:hover{background:var(--bg3);}
+.btn-primary { background:var(--accent); color:#fff; border:none; padding:8px 18px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer; }
+.btn-primary:hover{background:var(--accent2);}
+.btn-primary:disabled { opacity:0.4; cursor:not-allowed; }
+.import-error { font-size:12px; color:var(--red); margin-top:8px; display:none; padding:8px 12px; background:rgba(232,87,87,0.1); border-radius:6px; }
+.import-success { font-size:12px; color:var(--green); margin-top:8px; display:none; padding:8px 12px; background:rgba(46,204,143,0.1); border-radius:6px; }
+.sheet-picker { background:var(--bg3); border-radius:10px; padding:14px 16px; margin-bottom:12px; display:none; }
+.sheet-picker-title { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text3); margin-bottom:10px; }
+.sheet-picker-file { font-size:12px; color:var(--text2); margin-bottom:10px; }
+.sheet-btn-grid { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.sheet-btn { background:var(--bg2); border:1px solid var(--border2); color:var(--text2); padding:7px 16px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; gap:8px; }
+.sheet-btn:hover { border-color:var(--accent); color:var(--text); }
+.sheet-btn .sheet-row-count { font-size:10px; color:var(--text3); background:var(--bg3); padding:2px 6px; border-radius:4px; }
+.sheet-btn.selected { border-color:var(--accent); background:rgba(192,57,43,0.1); color:var(--text); }
+.load-sheet-btn { background:var(--accent); color:#fff; border:none; padding:8px 18px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer; transition:background 0.15s; }
+.load-sheet-btn:hover { background:var(--accent2); }
+.load-sheet-btn:disabled { opacity:0.4; cursor:not-allowed; }
+.empty-state { text-align:center; padding:60px 20px; color:var(--text3); font-size:14px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <img class="logo-img" src="data:image/jpeg;base64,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" alt="Proactive Supply Chain Group">
+    <div class="header-divider"></div>
+    <div>
+      <div class="header-title">Sales Performance Dashboard</div>
+      <div class="header-sub" id="headerSub">Loading…</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <select class="month-select" id="monthSelect" onchange="onMonthChange()"></select>
+    <button class="import-btn" onclick="openImportModal()">&#8679; Import Excel Files</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Summary -->
+  <div class="section-title">Team Summary</div>
+  <div style="background:rgba(192,57,43,0.08);border:1px solid rgba(192,57,43,0.2);border-radius:10px;padding:10px 16px;margin-bottom:14px;font-size:12px;color:var(--text2);display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--accent);font-size:15px;flex-shrink:0">&#9432;</span><span><b style="color:var(--text)">Dec 2025 loaded:</b> PGU/PLX (TMS Transload, WMS Transload, Linehaul) + PSL (UFOS). All 24 data checks passed &#10003;. Revenue split by <span style="background:rgba(46,204,143,0.15);color:#2ecc8f;padding:1px 6px;border-radius:4px">CAD</span> and <span style="background:rgba(79,127,255,0.15);color:#4f7fff;padding:1px 6px;border-radius:4px">USD</span>. GP: linehaul &amp; brokerage only. Quotas TBD. Revenova (PSC) not yet uploaded.</span></div>
+  <div class="summary-grid">
+    <div class="metric-card"><div class="metric-label">Total Revenue</div><div class="metric-value c-accent" id="totalRevenue">—</div><div class="metric-sub" id="totalRevSub">—</div></div>
+    <div class="metric-card"><div class="metric-label">Total Gross Profit</div><div class="metric-value c-green" id="totalGP">—</div><div class="metric-sub" id="totalGPSub">—</div></div>
+    <div class="metric-card"><div class="metric-label">Total Load Count</div><div class="metric-value c-amber" id="totalLoads">—</div><div class="metric-sub" id="totalLoadSub">—</div></div>
+    <div class="metric-card"><div class="metric-label">Avg Quota Attainment</div><div class="metric-value c-purple" id="teamQuota">—</div><div class="metric-sub" id="teamQuotaSub">—</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="section-title" style="margin-top:28px">View</div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('leaderboard',this)">Leaderboard</div>
+    <div class="tab" onclick="switchTab('reps',this)">Rep Cards</div>
+    <div class="tab" onclick="switchTab('charts',this)">Charts</div>
+    <div class="tab" onclick="switchTab('trend',this)">Month-over-Month</div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div id="view-leaderboard">
+    <div class="leaderboard">
+      <div class="lb-header">
+        <div>#</div>
+        <div class="sortable" onclick="sortBy('name')">Rep</div>
+        <div class="sortable" onclick="sortBy('revenue')" style="text-align:right">Revenue</div>
+        <div class="sortable" onclick="sortBy('gp')" style="text-align:right">Gross Profit</div>
+        <div class="sortable" onclick="sortBy('loads')" style="text-align:right">Loads</div>
+        <div class="sortable" onclick="sortBy('quota')">% Quota</div>
+        <div>vs Last Mo.</div>
+      </div>
+      <div id="lbBody"></div>
+    </div>
+  </div>
+
+  <!-- Rep Cards -->
+  <div id="view-reps" style="display:none">
+    <div class="rep-grid" id="repGrid"></div>
+  </div>
+
+  <!-- Charts -->
+  <div id="view-charts" style="display:none">
+    <div class="charts-grid">
+      <div class="chart-card"><div class="chart-title">Revenue per Rep</div><div style="position:relative;height:250px"><canvas id="chartRevenue"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Gross Profit per Rep</div><div style="position:relative;height:250px"><canvas id="chartGP"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Load Count per Rep</div><div style="position:relative;height:250px"><canvas id="chartLoads"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Quota Attainment (%)</div><div style="position:relative;height:250px"><canvas id="chartQuota"></canvas></div></div>
+    </div>
+    <div class="chart-card" style="margin-top:14px">
+      <div class="chart-title">Revenue by Customer — click a rep to filter</div>
+      <div class="rep-filter-row" id="revCustFilter"></div>
+      <div style="position:relative;" id="revCustWrap"><canvas id="chartRevCust"></canvas></div>
+    </div>
+    <div class="chart-card" style="margin-top:14px">
+      <div class="chart-title">Load Count by Customer — click a rep to filter</div>
+      <div class="rep-filter-row" id="loadCustFilter"></div>
+      <div style="position:relative;" id="loadCustWrap"><canvas id="chartLoadCust"></canvas></div>
+    </div>
+  </div>
+
+  <!-- MoM Trend -->
+  <div id="view-trend" style="display:none">
+    <div class="trend-card">
+      <div class="trend-header">
+        <div class="chart-title" style="margin-bottom:0">Revenue Trend</div>
+        <div class="trend-rep-selector" id="trendToggles"></div>
+      </div>
+      <div style="position:relative;height:300px"><canvas id="chartTrend"></canvas></div>
+    </div>
+    <div class="charts-grid" style="margin-top:14px">
+      <div class="chart-card"><div class="chart-title">GP Trend</div><div style="position:relative;height:240px"><canvas id="chartTrendGP"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Load Count Trend</div><div style="position:relative;height:240px"><canvas id="chartTrendLoads"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Detail Modal (division breakdown + customers) ═══ -->
+<div class="modal-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="detailTitle">—</div>
+        <div class="modal-subtitle" id="detailSubtitle">—</div>
+      </div>
+      <button class="modal-close" onclick="closeDetail()">✕ Close</button>
+    </div>
+    <div class="modal-tabs" id="detailTabs"></div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- ═══ Import Modal ═══ -->
+<div class="modal-overlay" id="importOverlay" onclick="if(event.target===this)closeImportModal()">
+  <div class="import-modal">
+    <div class="modal-header">
+      <div>
+        <div class="import-title">Import Excel Files</div>
+        <div class="import-sub">Upload one or more Excel files (.xlsx or .xls) from any division. Each file can have different column names — map them below.</div>
+      </div>
+      <button class="modal-close" onclick="closeImportModal()">✕ Close</button>
+    </div>
+
+    <!-- Drop zone -->
+    <div class="file-drop-zone" id="dropZone" onclick="document.getElementById('fileInput').value='';document.getElementById('fileInput').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+      <input type="file" id="fileInput" accept=".xlsx,.xls" multiple onchange="onFileSelect(event)">
+      <div class="file-drop-label">Drop Excel files here or <b>click to browse</b></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">Supports multiple files from different divisions</div>
+    </div>
+
+    <!-- Sheet picker — shown when uploaded file has multiple sheets -->
+    <div class="sheet-picker" id="sheetPicker">
+      <div class="sheet-picker-title">Select a sheet to import</div>
+      <div class="sheet-picker-file" id="sheetPickerFile"></div>
+      <div class="sheet-btn-grid" id="sheetBtnGrid"></div>
+      <button class="load-sheet-btn" id="loadSheetBtn" onclick="loadSelectedSheet()" disabled>Load Sheet &rarr;</button>
+    </div>
+
+    <div class="files-queued" id="filesQueued"></div>
+
+    <!-- Column mapping -->
+    <div class="col-map" id="colMapSection" style="display:none">
+      <div class="col-map-title">Map your columns</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Tell us which column in your Excel file corresponds to each field. These settings apply to all files loaded this session.</div>
+      <div style="background:rgba(45,212,191,0.07);border:1px solid rgba(45,212,191,0.2);border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
+        <input type="checkbox" id="isTransload" style="width:15px;height:15px;cursor:pointer;accent-color:#2dd4bf">
+        <div><div style="font-size:12px;font-weight:500;color:var(--text)">This is a Transload file (TMS / WMS)</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:1px">Check this if the file has no GP — revenue will be tracked separately as transload revenue</div></div>
+      </div>
+      <div class="col-map-grid">
+        <div class="col-map-row"><div class="col-map-label">Rep Name column</div><select class="col-map-select" id="mapRep"></select></div>
+        <div class="col-map-row"><div class="col-map-label">Division / Branch column</div><select class="col-map-select" id="mapDiv"></select></div>
+        <div class="col-map-row"><div class="col-map-label">Revenue / Invoice Amount column</div><select class="col-map-select" id="mapRev"></select></div>
+        <div class="col-map-row"><div class="col-map-label">Gross Profit column</div><select class="col-map-select" id="mapGP"></select></div>
+        <div class="col-map-row"><div class="col-map-label">Customer / Account column</div><select class="col-map-select" id="mapCust"></select></div>
+        <div class="col-map-row"><div class="col-map-label">Load Count column (or "1 per row")</div><select class="col-map-select" id="mapLoads"></select></div>
+        <div class="col-map-row"><div class="col-map-label">Currency column (CAD / USD)</div><select class="col-map-select" id="mapCurrency"></select></div>
+      </div>
+      <!-- Quota table -->
+      <div style="margin-top:14px">
+        <div class="col-map-title">Monthly Quotas (Revenue $)</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Enter each rep's quota for <span id="quotaMonthLabel">this month</span>. Leave blank to carry forward previous.</div>
+        <div id="quotaInputs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+      </div>
+    </div>
+
+    <div class="import-error" id="importError"></div>
+    <div class="import-success" id="importSuccess"></div>
+
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeImportModal()">Cancel</button>
+      <button class="btn-primary" id="importBtn" onclick="processImport()" disabled>Import Data</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const YEARS=[2025,2026];
+const REP_COLORS=['#c0392b','#2ecc8f','#f5a623','#9b7fff','#2dd4bf','#fb7c5a','#4f7fff','#f472b6'];
+const DIV_COLORS={PSC:'#c0392b',PMX:'#2ecc8f',PGU:'#f5a623',PLX:'#9b7fff',PMQ:'#2dd4bf',PSL:'#fb7c5a'};
+const CUST_PAL=['#4f7fff','#2ecc8f','#f5a623','#9b7fff','#2dd4bf','#fb7c5a','#e85757','#fbbf24','#60a5fa','#34d399','#a78bfa','#f87171'];
+
+let monthlyData = {};
+let quotaStore  = {};
+let currentMonth = 'Dec 2025';
+
+const DEC_DATA = {"Sid Shahi": {"revenue_cad": 60492.38, "revenue_usd": 159452.82, "gp_cad": 27490.72, "gp_usd": 2900.0, "loads": 190, "quota": 0, "transload_loads": 144, "transload_rev_cad": 0, "transload_rev_usd": 112621.2, "transload_commission": 2160.0, "divisions": {"PGU": {"revenue_cad": 0, "revenue_usd": 120436.2, "gp_cad": 0, "gp_usd": 1210.0, "loads": 146}, "PLX": {"revenue_cad": 0, "revenue_usd": 9690.0, "gp_cad": 0, "gp_usd": 1690.0, "loads": 2}, "PSL": {"revenue_cad": 60492.38, "revenue_usd": 29326.62, "gp_cad": 27490.72, "gp_usd": 0, "loads": 42}}, "customers": {"revenue_cad": {"A Hartrodt Canada": 8017.12, "Crane Worldwide Logistics Canada": 5757.5, "Fisker Logistics": 1035.85, "JAS Forwarding  ( Toronto Office )": 34479.5, "KDS Global Logistics": 163.32, "LIVINGSTON INTERNATIONAL TORONTO": 1210.0, "MASTER HALCO TORONTO CAD": 550.0, "Mainfreight Canada": 7092.16, "TOLL GLOBAL FORWARDING CANADA LTD CAD": 886.93, "Zoomlion Intelligent Access Machinery Ca": 1300.0}, "revenue_usd": {"JERICH USA INC.-CARS": 111451.2, "JERICH USA INC.": 1170.0, "RIM-IL-PGU": 4415.0, "VENTANA": 3400.0, "DHL GLOBAL FORWARDIN": 9690.0, "DNA Supply Chain Solutions": 2407.66, "DSV - Milwaukee": 15400.89, "Golden Bridge International  Inc.": 575.0, "Marubeni Transport Service Corp": 3492.24, "One World IT Rental Canada USD": 864.85, "PCB Freight Management Ltd": 2740.0, "RIM Logistics - Chicago": 2020.78, "Ventana Serra LLC - Miami": 1825.2}, "loads": {"JERICH USA INC.-CARS": 142, "JERICH USA INC.": 2, "RIM-IL-PGU": 1, "VENTANA": 1, "DHL GLOBAL FORWARDIN": 2, "A Hartrodt Canada": 4, "Crane Worldwide Logistics Canada": 6, "DNA Supply Chain Solutions": 3, "DSV - Milwaukee": 2, "Fisker Logistics": 3, "Golden Bridge International  Inc.": 2, "JAS Forwarding  ( Toronto Office )": 7, "KDS Global Logistics": 1, "LIVINGSTON INTERNATIONAL TORONTO": 1, "MASTER HALCO TORONTO CAD": 1, "Mainfreight Canada": 2, "Marubeni Transport Service Corp": 2, "One World IT Rental Canada USD": 2, "PCB Freight Management Ltd": 2, "RIM Logistics - Chicago": 1, "TOLL GLOBAL FORWARDING CANADA LTD CAD": 1, "Ventana Serra LLC - Miami": 1, "Zoomlion Intelligent Access Machinery Ca": 1}}}, "Luke Macleod": {"revenue_cad": 52547.5, "revenue_usd": 41264.02, "gp_cad": 17849.84, "gp_usd": 3005.01, "loads": 25, "quota": 0, "transload_loads": 2, "transload_rev_cad": 0, "transload_rev_usd": 950.0, "transload_commission": 30.0, "divisions": {"PLX": {"revenue_cad": 0, "revenue_usd": 950.0, "gp_cad": 0, "gp_usd": 0, "loads": 2}, "PGU": {"revenue_cad": 0, "revenue_usd": 15459.0, "gp_cad": 0, "gp_usd": 3005.01, "loads": 1}, "PSL": {"revenue_cad": 52547.5, "revenue_usd": 24855.02, "gp_cad": 17849.84, "gp_usd": 0, "loads": 22}}, "customers": {"revenue_cad": {"ATLAS IRONWORKS INC.": 5150.0, "Delmar International (USA)": 1010.0, "Duplium Corp": 19450.0, "Farrow Global Logistics Mississauga": 9295.0, "HS Worldwide Logistics Canada Inc": 600.0, "Locher Evers International BC - CAD": 3100.0, "W Group Canada - Shipping & Logistics LT": 13942.5}, "revenue_usd": {"AJ PLX": 400.0, "TBL LOGISTICS LLC": 550.0, "AJ TX": 15459.0, "DHL GLOBAL FORWARDING HUMBLE TX": 7546.5, "DSV - Portland": 12974.84, "NNR Global Logistics USA - JFK": 940.68, "TranzGlobal Logistics LLC - GlobalTranz": 3393.0}, "loads": {"AJ PLX": 1, "TBL LOGISTICS LLC": 1, "AJ TX": 1, "ATLAS IRONWORKS INC.": 3, "DHL GLOBAL FORWARDING HUMBLE TX": 1, "DSV - Portland": 2, "Delmar International (USA)": 1, "Duplium Corp": 4, "Farrow Global Logistics Mississauga": 2, "HS Worldwide Logistics Canada Inc": 1, "Locher Evers International BC - CAD": 1, "NNR Global Logistics USA - JFK": 2, "TranzGlobal Logistics LLC - GlobalTranz": 2, "W Group Canada - Shipping & Logistics LT": 3}}}, "Austin Spilotro": {"revenue_cad": 35312.82, "revenue_usd": 37116.9, "gp_cad": 23832.25, "gp_usd": 1795.0, "loads": 98, "quota": 0, "transload_loads": 1, "transload_rev_cad": 0, "transload_rev_usd": 450.0, "transload_commission": 15.0, "divisions": {"PGU": {"revenue_cad": 0, "revenue_usd": 11475.0, "gp_cad": 0, "gp_usd": 1795.0, "loads": 8}, "PSL": {"revenue_cad": 35312.82, "revenue_usd": 25641.9, "gp_cad": 23832.25, "gp_usd": 0, "loads": 90}}, "customers": {"revenue_cad": {"AWOT GLOBAL LOGISTICS  CORP CAD": 1063.57, "BIMBO BAKEHOUSE INC": 400.0, "EMO TRANS (Canada) Freight Ltd CAD": 1600.0, "HIGHLAND PROJECT LOGISTICS CANADA": 985.0, "ICE TRANSPORT CO. INC.": 3800.0, "Kintetsu World Express - Dieppe": 1875.0, "Kintetsu World Express - Edmonton": 807.5, "Micra Transportation Services Ltd.": 3810.0, "Mohawk Global - YYZ": 5785.0, "Protuv Cement Inc.": 350.0, "SEALION CARGO CDN": 175.5, "UCS FOREST GROUP": 14661.25}, "revenue_usd": {"LOGISTEED": 1225.0, "RADIANT": 3620.0, "MEGA-BA": 6630.0, "AWOT GLOBAL LOGISTICS CORP USD": 498.26, "FibrXL": 6111.44, "International Cargo": 5183.57, "Philadelphia Solar": 5686.2, "Radiant Global - LAX": 1993.68, "TA Services": 6168.75}, "loads": {"LOGISTEED": 2, "RADIANT": 2, "MEGA-BA": 4, "AWOT GLOBAL LOGISTICS  CORP CAD": 3, "AWOT GLOBAL LOGISTICS CORP USD": 1, "BIMBO BAKEHOUSE INC": 1, "EMO TRANS (Canada) Freight Ltd CAD": 1, "FibrXL": 7, "HIGHLAND PROJECT LOGISTICS CANADA": 1, "ICE TRANSPORT CO. INC.": 2, "International Cargo": 2, "Kintetsu World Express - Dieppe": 3, "Kintetsu World Express - Edmonton": 1, "Micra Transportation Services Ltd.": 2, "Mohawk Global - YYZ": 11, "Philadelphia Solar": 18, "Protuv Cement Inc.": 1, "Radiant Global - LAX": 1, "SEALION CARGO CDN": 2, "TA Services": 6, "UCS FOREST GROUP": 27}}}, "Anthony Aguanno": {"revenue_cad": 0, "revenue_usd": 0, "gp_cad": 0, "gp_usd": 0, "loads": 0, "quota": 0, "transload_loads": 0, "transload_rev_cad": 0, "transload_rev_usd": 0, "transload_commission": 0, "divisions": {}, "customers": {"revenue_cad": {}, "revenue_usd": {}, "loads": {}}}, "Luis Garza": {"revenue_cad": 0, "revenue_usd": 0, "gp_cad": 0, "gp_usd": 0, "loads": 0, "quota": 0, "transload_loads": 0, "transload_rev_cad": 0, "transload_rev_usd": 0, "transload_commission": 0, "divisions": {}, "customers": {"revenue_cad": {}, "revenue_usd": {}, "loads": {}}}, "Sonny Pannicia": {"revenue_cad": 0, "revenue_usd": 0, "gp_cad": 0, "gp_usd": 0, "loads": 0, "quota": 0, "transload_loads": 0, "transload_rev_cad": 0, "transload_rev_usd": 0, "transload_commission": 0, "divisions": {}, "customers": {"revenue_cad": {}, "revenue_usd": {}, "loads": {}}}};
+(function(){
+  monthlyData['Dec 2025'] = DEC_DATA;
+  quotaStore['Dec 2025'] = {};
+  Object.keys(DEC_DATA).forEach(n=>quotaStore['Dec 2025'][n]=0);
+})();
+
+// ── Helpers ──────────────────────────────────────────────────────
+function totCAD(r){ return r.revenue_cad||0; }
+function totUSD(r){ return r.revenue_usd||0; }
+function totGPCAD(r){ return r.gp_cad||0; }
+function totGPUSD(r){ return r.gp_usd||0; }
+function totRev(r){ return (r.revenue_cad||0)+(r.revenue_usd||0); }
+function totGP(r){  return (r.gp_cad||0)+(r.gp_usd||0); }
+function hasData(r){ return totRev(r)>0; }
+function pct(v,q){ return q?Math.round((v/q)*100):0; }
+function qColor(p){ return p>=100?'#2ecc8f':p>=80?'#f5a623':'#e85757'; }
+function initials(n){ return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+
+function curBadge(cad,usd,sz){
+  const fs=sz||'11px'; let parts=[];
+  if(cad>0) parts.push(`<span style="background:rgba(46,204,143,0.13);color:#2ecc8f;font-size:${fs};padding:2px 7px;border-radius:4px;font-family:'DM Mono',monospace;display:inline-block;margin:1px 0">CAD ${Math.round(cad).toLocaleString()}</span>`);
+  if(usd>0) parts.push(`<span style="background:rgba(79,127,255,0.13);color:#4f7fff;font-size:${fs};padding:2px 7px;border-radius:4px;font-family:'DM Mono',monospace;display:inline-block;margin:1px 0">USD ${Math.round(usd).toLocaleString()}</span>`);
+  return parts.join('<br>')||'<span style="color:var(--text3);font-size:11px">—</span>';
+}
+
+function repColor(name){
+  const names=Object.keys(monthlyData[currentMonth]||{});
+  const i=names.indexOf(name); return REP_COLORS[i>=0?i%REP_COLORS.length:0];
+}
+function prevMonthKey(mk){
+  const[m,y]=mk.split(' '), mi=MONTHS.indexOf(m);
+  return mi===0?`Dec ${parseInt(y)-1}`:`${MONTHS[mi-1]} ${y}`;
+}
+function getMoM(repName){
+  const prev=prevMonthKey(currentMonth);
+  if(!monthlyData[prev]||!monthlyData[prev][repName]) return null;
+  const cur=totRev(monthlyData[currentMonth][repName]);
+  const prv=totRev(monthlyData[prev][repName]);
+  if(!prv) return null;
+  return {pctChange:Math.round(((cur-prv)/prv)*100)};
+}
+function momBadge(repName){
+  const m=getMoM(repName); if(!m) return '<span style="color:var(--text3);font-size:11px">—</span>';
+  if(m.pctChange>0) return `<span class="trend trend-up">&#9650; ${m.pctChange}%</span>`;
+  if(m.pctChange<0) return `<span class="trend trend-down">&#9660; ${Math.abs(m.pctChange)}%</span>`;
+  return `<span class="trend trend-flat">&#8212; 0%</span>`;
+}
+function getRepsArr(){
+  const d=monthlyData[currentMonth]; if(!d) return [];
+  return Object.entries(d).map(([name,v])=>({
+    name,
+    revenue_cad:v.revenue_cad||0, revenue_usd:v.revenue_usd||0,
+    gp_cad:v.gp_cad||0, gp_usd:v.gp_usd||0,
+    loads:v.loads||0, quota:v.quota||0,
+    transload_loads:v.transload_loads||0,
+    transload_rev_usd:v.transload_rev_usd||0,
+    transload_rev_cad:v.transload_rev_cad||0,
+    transload_commission:v.transload_commission||0,
+    divisions:v.divisions||{},
+    customers:{
+      revenue_cad:(v.customers&&v.customers.revenue_cad)||{},
+      revenue_usd:(v.customers&&v.customers.revenue_usd)||{},
+      loads:(v.customers&&v.customers.loads)||{}
+    }
+  }));
+}
+
+// ── Month select ──────────────────────────────────────────────────
+function buildMonthSelect(){
+  const sel=document.getElementById('monthSelect'); sel.innerHTML='';
+  YEARS.forEach(y=>MONTHS.forEach(m=>{
+    const val=`${m} ${y}`;
+    const hasD=monthlyData[val]&&Object.values(monthlyData[val]).some(r=>totRev(r)>0);
+    const opt=document.createElement('option');
+    opt.value=val; opt.textContent=hasD?`${m} ${y} ✓`:`${m} ${y}`;
+    if(val===currentMonth) opt.selected=true;
+    sel.appendChild(opt);
+  }));
+}
+function onMonthChange(){ currentMonth=document.getElementById('monthSelect').value; renderAll(); }
+
+// ── Summary ───────────────────────────────────────────────────────
+function updateSummary(){
+  document.getElementById('headerSub').textContent=`${currentMonth} · Unified Sales Team`;
+  const d=monthlyData[currentMonth];
+  if(!d){ ['totalRevenue','totalGP','totalLoads','teamQuota'].forEach(id=>document.getElementById(id).textContent='No data'); return; }
+  const reps=Object.values(d), active=reps.filter(r=>totRev(r)>0);
+  const sumCAD=reps.reduce((s,r)=>s+(r.revenue_cad||0),0);
+  const sumUSD=reps.reduce((s,r)=>s+(r.revenue_usd||0),0);
+  const sumGPCAD=reps.reduce((s,r)=>s+(r.gp_cad||0),0);
+  const sumGPUSD=reps.reduce((s,r)=>s+(r.gp_usd||0),0);
+  const sumLoads=active.reduce((s,r)=>s+(r.loads||0),0);
+  const prev=monthlyData[prevMonthKey(currentMonth)];
+  function tag(cur,pv){ if(!pv) return ''; const p=Math.round(((cur-pv)/pv)*100);
+    if(p>0) return `<span class="trend trend-up">&#9650;${p}%</span>`;
+    if(p<0) return `<span class="trend trend-down">&#9660;${Math.abs(p)}%</span>`; return ''; }
+  const pCAD=prev?Object.values(prev).reduce((s,r)=>s+(r.revenue_cad||0),0):0;
+  const pUSD=prev?Object.values(prev).reduce((s,r)=>s+(r.revenue_usd||0),0):0;
+  const pLoads=prev?Object.values(prev).filter(r=>totRev(r)>0).reduce((s,r)=>s+(r.loads||0),0):0;
+  document.getElementById('totalRevenue').innerHTML=`${curBadge(sumCAD,0,'14px')} ${tag(sumCAD,pCAD)}<br>${curBadge(0,sumUSD,'14px')} ${tag(sumUSD,pUSD)}`;
+  document.getElementById('totalRevSub').textContent=`${active.length} active reps`;
+  const bRev=sumCAD+sumUSD, bGP=sumGPCAD+sumGPUSD;
+  document.getElementById('totalGP').innerHTML=`${curBadge(sumGPCAD,0,'14px')}<br>${curBadge(0,sumGPUSD,'14px')}`;
+  document.getElementById('totalGPSub').textContent=bRev?`${(bGP/bRev*100).toFixed(1)}% blended margin`:'—';
+  document.getElementById('totalLoads').textContent=sumLoads.toLocaleString();
+  document.getElementById('totalLoadSub').textContent=`${active.length?Math.round(sumLoads/active.length):0} avg / active rep`;
+  document.getElementById('teamQuota').textContent='TBD';
+  document.getElementById('teamQuotaSub').textContent='Quotas not set yet';
+}
+
+// ── Leaderboard ───────────────────────────────────────────────────
+let sortKey='revenue', sortDir=-1;
+function renderLeaderboard(){
+  const reps=getRepsArr(), body=document.getElementById('lbBody');
+  if(!reps.length){ body.innerHTML='<div class="empty-state">No data. Import Excel files to get started.</div>'; return; }
+  const sorted=[...reps].sort((a,b)=>{
+    if(!hasData(a)&&hasData(b)) return 1;
+    if(!hasData(b)&&hasData(a)) return -1;
+    let av,bv;
+    if(sortKey==='name'){ av=a.name; bv=b.name; }
+    else if(sortKey==='revenue'){ av=totRev(a); bv=totRev(b); }
+    else if(sortKey==='gp'){ av=totGP(a); bv=totGP(b); }
+    else if(sortKey==='quota'){ av=pct(totRev(a),a.quota); bv=pct(totRev(b),b.quota); }
+    else { av=a.loads||0; bv=b.loads||0; }
+    return typeof av==='string'?av.localeCompare(bv)*sortDir:(av-bv)*sortDir;
+  });
+  let rank=0;
+  body.innerHTML=sorted.map(r=>{
+    const color=repColor(r.name), nd=!hasData(r);
+    if(!nd) rank++;
+    const rc=rank===1?'rank-1':rank===2?'rank-2':rank===3?'rank-3':'rank-n';
+    const q=pct(totRev(r),r.quota), qc=qColor(q);
+    const margin=totRev(r)?(totGP(r)/totRev(r)*100).toFixed(1)+'%':'—';
+    return `<div class="lb-row" style="${nd?'opacity:0.4':''}">
+      <div><span class="rank-badge ${nd?'rank-n':rc}">${nd?'—':rank}</span></div>
+      <div class="rep-name-cell"><span class="rep-dot" style="background:${color}"></span><div class="rep-name">${r.name}</div></div>
+      <div style="text-align:right;line-height:1.9">${nd?'<span style="color:var(--text3);font-size:11px">Pending</span>':curBadge(r.revenue_cad,r.revenue_usd,'11px')}</div>
+      <div style="text-align:right;line-height:1.9">${nd?'—':curBadge(r.gp_cad,r.gp_usd,'11px')}<div class="lb-val-sub">${nd?'':margin+' margin'}</div></div>
+      <div style="text-align:right"><div class="lb-val">${nd?'—':r.loads}</div><div class="lb-val-sub">${nd?'pending':'loads'}</div></div>
+      <div>${nd?'<span style="color:var(--text3);font-size:11px">TBD</span>':`<div class="quota-wrap"><div class="quota-bar-bg"><div class="quota-bar-fill" style="width:${Math.min(q,100)}%;background:${qc}"></div></div><span class="quota-pct" style="color:${qc}">${r.quota>0?q+'%':'No quota'}</span></div>`}</div>
+      <div class="mom-cell">${momBadge(r.name)}</div>
+    </div>`;
+  }).join('');
+}
+function sortBy(key){ if(sortKey===key) sortDir*=-1; else{sortKey=key;sortDir=-1;} renderLeaderboard(); }
+
+// ── Division bar ─────────────────────────────────────────────────
+function divBarHTML(r){
+  const divs=r.divisions||{};
+  const entries=Object.entries(divs)
+    .filter(([,dv])=>(dv.revenue_cad||0)+(dv.revenue_usd||0)>0)
+    .sort((a,b)=>((b[1].revenue_cad||0)+(b[1].revenue_usd||0))-((a[1].revenue_cad||0)+(a[1].revenue_usd||0)));
+  if(!entries.length) return '';
+  const total=entries.reduce((s,[,dv])=>s+(dv.revenue_cad||0)+(dv.revenue_usd||0),0)||1;
+  const bars=entries.map(([d,dv])=>`<div class="div-bar-seg" style="flex:${((dv.revenue_cad||0)+(dv.revenue_usd||0))/total};background:${DIV_COLORS[d]||'#555a6e'}"></div>`).join('');
+  const legend=entries.map(([d,dv])=>`<div class="div-legend-item"><span class="div-dot" style="background:${DIV_COLORS[d]||'#555a6e'}"></span>${d} ${Math.round(((dv.revenue_cad||0)+(dv.revenue_usd||0))/total*100)}%</div>`).join('');
+  return `<div class="div-bar-row">${bars}</div><div class="div-legend">${legend}</div>`;
+}
+
+// ── Rep Cards ─────────────────────────────────────────────────────
+function renderRepCards(){
+  const reps=getRepsArr(), grid=document.getElementById('repGrid');
+  if(!reps.length){ grid.innerHTML='<div class="empty-state">No data for this month.</div>'; return; }
+  grid.innerHTML=reps.map(r=>{
+    const color=repColor(r.name), nd=!hasData(r);
+    const safe=r.name.replace(/'/g,"\\'");
+    const q=pct(totRev(r),r.quota), qc=qColor(q);
+    const mom=getMoM(r.name);
+    const momStr=mom?(mom.pctChange>=0?'&#9650; '+mom.pctChange+'%':'&#9660; '+Math.abs(mom.pctChange)+'%'):'—';
+    const momColor=mom?(mom.pctChange>=0?'var(--green)':'var(--red)'):'var(--text3)';
+    const margin=totRev(r)?(totGP(r)/totRev(r)*100).toFixed(1)+'%':'—';
+    return `<div class="rep-card" style="${nd?'opacity:0.5':''}">
+      <div class="rep-card-header">
+        <div class="rep-avatar" style="background:${color}">${initials(r.name)}</div>
+        <div>
+          <div class="rep-card-name">${r.name}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px">
+            ${nd?'<span style="color:var(--text3)">Commission data pending</span>'
+               :`vs last month: <span style="color:${momColor};font-weight:600">${momStr}</span>`}
+          </div>
+        </div>
+      </div>
+      ${nd?`<div style="text-align:center;padding:24px 0;color:var(--text3);font-size:12px;line-height:1.7">No commission data this month.<br>Tracked in separate system.</div>`:`
+      <div class="rep-stats">
+        <div class="rep-stat" onclick="openDetail('${safe}','revenue')">
+          <div class="rep-stat-label">Revenue</div>
+          <div style="margin-top:5px;line-height:1.9">${curBadge(r.revenue_cad,r.revenue_usd,'12px')}</div>
+          <div class="rep-stat-hint">&#8599; by division</div>
+        </div>
+        <div class="rep-stat" onclick="openDetail('${safe}','gp')">
+          <div class="rep-stat-label">Gross Profit</div>
+          <div style="margin-top:5px;line-height:1.9">${curBadge(r.gp_cad,r.gp_usd,'12px')}</div>
+          <div class="rep-stat-caveat">Linehaul &amp; brokerage only</div>
+          <div class="rep-stat-hint">&#8599; by division</div>
+        </div>
+        <div class="rep-stat" onclick="openDetail('${safe}','loads')">
+          <div class="rep-stat-label">Total Loads</div>
+          <div class="rep-stat-value" style="color:var(--amber)">${r.loads}</div>
+          <div class="rep-stat-hint">&#8599; by division</div>
+        </div>
+        <div class="rep-stat" onclick="openDetail('${safe}','margin')">
+          <div class="rep-stat-label">Margin</div>
+          <div class="rep-stat-value" style="color:var(--purple)">${margin}</div>
+          <div class="rep-stat-caveat">Linehaul &amp; brokerage only</div>
+          <div class="rep-stat-hint">&#8599; by division</div>
+        </div>
+        ${r.transload_loads>0?`<div class="rep-stat rep-stat-transload">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+            <div>
+              <div class="rep-stat-label" style="color:#2dd4bf">Transloads</div>
+              <div style="font-size:15px;font-weight:600;color:#2dd4bf;font-family:'DM Mono',monospace;margin-top:3px">${r.transload_loads} loads</div>
+              <div class="rep-stat-caveat">Flat &#36;15 commission &mdash; no GP captured</div>
+            </div>
+            <div style="text-align:right">
+              <div class="rep-stat-label" style="color:#2dd4bf">Transload Revenue</div>
+              <div style="margin-top:3px;line-height:1.8">${curBadge(r.transload_rev_cad,r.transload_rev_usd,'12px')}</div>
+              <div class="rep-stat-caveat">Commission: &#36;${Math.round(r.transload_commission).toLocaleString()}</div>
+            </div>
+          </div>
+        </div>`:''}
+      </div>
+      <div class="rep-quota-section">
+        <div class="rep-quota-label">
+          <span>Quota: ${r.quota>0?'$'+r.quota.toLocaleString():'Not set'}</span>
+          <span style="color:${r.quota>0?qc:'var(--text3)'};font-weight:600">${r.quota>0?q+'%':'TBD'}</span>
+        </div>
+        <div class="rep-quota-bar"><div class="rep-quota-fill" style="width:${Math.min(q,100)}%;background:${qc}"></div></div>
+      </div>
+      ${divBarHTML(r)}
+      <button class="view-customers-btn" onclick="openDetail('${safe}','customers')">&#128202; Customer Breakdown</button>`}
+    </div>`;
+  }).join('');
+}
+
+// ── Detail Modal ──────────────────────────────────────────────────
+let detailRep=null, detailView='revenue';
+let chartInstances={};
+
+function openDetail(repName,view){
+  const rep=getRepsArr().find(r=>r.name===repName);
+  if(!rep||!hasData(rep)) return;
+  detailRep=repName; detailView=view;
+  document.getElementById('detailTitle').textContent=repName;
+  document.getElementById('detailSubtitle').textContent=`${currentMonth} · click a tab to switch`;
+  const tabs=[{id:'revenue',label:'Revenue / Division'},{id:'gp',label:'GP / Division'},
+    {id:'loads',label:'Loads / Division'},{id:'margin',label:'Margin / Division'},{id:'customers',label:'Customers'}];
+  document.getElementById('detailTabs').innerHTML=tabs.map(t=>
+    `<div class="modal-tab${t.id===view?' active':''}" onclick="switchDetailTab('${t.id}',this)">${t.label}</div>`).join('');
+  renderDetailContent(rep,view);
+  document.getElementById('detailOverlay').classList.add('open');
+}
+function closeDetail(){ document.getElementById('detailOverlay').classList.remove('open'); }
+function switchDetailTab(view,el){
+  detailView=view;
+  document.querySelectorAll('#detailTabs .modal-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
+  const rep=getRepsArr().find(r=>r.name===detailRep); if(!rep) return;
+  renderDetailContent(rep,view);
+}
+function renderDetailContent(rep,view){
+  const cont=document.getElementById('detailContent'), color=repColor(rep.name);
+  if(view==='customers'){
+    const cadD=rep.customers.revenue_cad, usdD=rep.customers.revenue_usd, ldD=rep.customers.loads;
+    const allC=new Set([...Object.keys(cadD),...Object.keys(usdD)]);
+    const merged=[...allC].map(c=>({name:c,cad:cadD[c]||0,usd:usdD[c]||0,loads:ldD[c]||0,total:(cadD[c]||0)+(usdD[c]||0)}));
+    merged.sort((a,b)=>b.total-a.total);
+    const totalRev=merged.reduce((s,c)=>s+c.total,0)||1;
+    cont.innerHTML=`<div style="display:flex;gap:12px;margin-bottom:16px">
+      <div style="background:var(--bg3);border-radius:10px;padding:12px 16px;flex:1;text-align:center"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">Revenue</div><div style="margin-top:4px;line-height:1.8">${curBadge(totCAD(rep),totUSD(rep),'13px')}</div></div>
+      <div style="background:var(--bg3);border-radius:10px;padding:12px 16px;flex:1;text-align:center"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">Loads</div><div style="font-size:20px;font-weight:600;color:var(--amber);font-family:'DM Mono',monospace;margin-top:4px">${rep.loads}</div></div>
+      <div style="background:var(--bg3);border-radius:10px;padding:12px 16px;flex:1;text-align:center"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">Customers</div><div style="font-size:20px;font-weight:600;color:var(--purple);font-family:'DM Mono',monospace;margin-top:4px">${merged.length}</div></div>
+    </div>
+    <table class="cust-table"><thead><tr><th>Customer</th><th style="text-align:right">CAD Rev</th><th style="text-align:right">USD Rev</th><th style="text-align:right">Loads</th><th style="text-align:right">Share</th><th></th></tr></thead>
+    <tbody>${merged.map(c=>{
+      const share=Math.round(c.total/totalRev*100);
+      return `<tr>
+        <td style="color:var(--text);font-family:'DM Sans',sans-serif">${c.name}</td>
+        <td style="text-align:right">${c.cad>0?`<span style="color:#2ecc8f;font-family:'DM Mono',monospace">${Math.round(c.cad).toLocaleString()}</span>`:'—'}</td>
+        <td style="text-align:right">${c.usd>0?`<span style="color:#4f7fff;font-family:'DM Mono',monospace">${Math.round(c.usd).toLocaleString()}</span>`:'—'}</td>
+        <td style="text-align:right;color:var(--amber);font-family:'DM Mono',monospace">${c.loads||'—'}</td>
+        <td style="text-align:right;color:var(--text2)">${share}%</td>
+        <td><div class="cust-bar-wrap"><div class="cust-bar-fill" style="width:${share}%;background:${color}"></div></div></td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+    return;
+  }
+  // Division breakdown
+  const divs=rep.divisions||{};
+  const divEntries=Object.entries(divs).filter(([,dv])=>(dv.revenue_cad||0)+(dv.revenue_usd||0)>0||dv.loads>0)
+    .sort((a,b)=>((b[1].revenue_cad||0)+(b[1].revenue_usd||0))-((a[1].revenue_cad||0)+(a[1].revenue_usd||0)));
+  if(!divEntries.length){ cont.innerHTML='<div style="text-align:center;padding:40px;color:var(--text3)">No division data.</div>'; return; }
+  const cards=divEntries.map(([d,dv])=>{
+    const dc=DIV_COLORS[d]||'#555a6e';
+    const dvRev=(dv.revenue_cad||0)+(dv.revenue_usd||0), dvGP=(dv.gp_cad||0)+(dv.gp_usd||0);
+    let mainHTML,subTxt;
+    if(view==='revenue'){ mainHTML=curBadge(dv.revenue_cad||0,dv.revenue_usd||0,'13px'); subTxt=`${dv.loads} loads`; }
+    else if(view==='gp'){ mainHTML=curBadge(dv.gp_cad||0,dv.gp_usd||0,'13px'); subTxt=dvRev?`${(dvGP/dvRev*100).toFixed(1)}% margin`:'—'; }
+    else if(view==='loads'){ mainHTML=`<span style="font-size:22px;font-weight:600;color:${dc};font-family:'DM Mono',monospace">${dv.loads}</span>`; subTxt=curBadge(dv.revenue_cad||0,dv.revenue_usd||0,'11px'); }
+    else { const m=dvRev?(dvGP/dvRev*100).toFixed(1)+'%':'—'; mainHTML=`<span style="font-size:22px;font-weight:600;color:${dc};font-family:'DM Mono',monospace">${m}</span>`; subTxt=`GP: `+((dv.gp_cad||0)>0?`CAD ${Math.round(dv.gp_cad).toLocaleString()} `:'')+((dv.gp_usd||0)>0?`USD ${Math.round(dv.gp_usd).toLocaleString()}`:''); }
+    return `<div class="div-breakdown-card" style="border-left-color:${dc}"><div class="div-bc-name" style="color:${dc}">${d}</div><div style="margin:6px 0;line-height:1.8">${mainHTML}</div><div class="div-bc-sub">${subTxt}</div></div>`;
+  }).join('');
+  const chartId='detailDivChart';
+  cont.innerHTML=`<div class="div-breakdown-grid">${cards}</div><div style="position:relative;height:220px"><canvas id="${chartId}"></canvas></div>`;
+  setTimeout(()=>{
+    if(chartInstances[chartId]) chartInstances[chartId].destroy();
+    const labels=divEntries.map(([d])=>d), colors=divEntries.map(([d])=>DIV_COLORS[d]||'#555a6e');
+    let vals;
+    if(view==='revenue') vals=divEntries.map(([,dv])=>(dv.revenue_cad||0)+(dv.revenue_usd||0));
+    else if(view==='gp') vals=divEntries.map(([,dv])=>(dv.gp_cad||0)+(dv.gp_usd||0));
+    else if(view==='loads') vals=divEntries.map(([,dv])=>dv.loads||0);
+    else vals=divEntries.map(([,dv])=>{ const r=(dv.revenue_cad||0)+(dv.revenue_usd||0),g=(dv.gp_cad||0)+(dv.gp_usd||0); return r?g/r*100:0; });
+    const yFmt=view==='margin'?v=>v.toFixed(1)+'%':view==='loads'?v=>v:v=>'$'+Math.round(v).toLocaleString();
+    chartInstances[chartId]=new Chart(document.getElementById(chartId),{type:'bar',
+      data:{labels,datasets:[{data:vals,backgroundColor:colors,borderRadius:6,borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#8b90a0',font:{size:12}},grid:{color:'rgba(255,255,255,0.04)'}},
+                y:{ticks:{color:'#8b90a0',font:{size:11},callback:yFmt},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+  },30);
+}
+
+// ── Charts tab ────────────────────────────────────────────────────
+let custRevRep=null, custLoadRep=null;
+function buildRepFilterRow(containerId,selectedRep,cbName){
+  const reps=getRepsArr().filter(r=>hasData(r));
+  document.getElementById(containerId).innerHTML=reps.map(r=>{
+    const color=repColor(r.name), active=selectedRep===r.name;
+    const style=active?`border-color:${color};color:#fff;background:${color}`:`border-color:${color};color:${color};background:transparent`;
+    const safe=r.name.replace(/'/g,"\\'");
+    return `<button class="rep-filter-btn" style="${style}" onclick="${cbName}('${safe}')">${r.name.split(' ')[1]}</button>`;
+  }).join('');
+}
+function selectRevCustRep(n){ custRevRep=custRevRep===n?null:n; buildRepFilterRow('revCustFilter',custRevRep,'selectRevCustRep'); renderRevCustChart(); }
+function selectLoadCustRep(n){ custLoadRep=custLoadRep===n?null:n; buildRepFilterRow('loadCustFilter',custLoadRep,'selectLoadCustRep'); renderLoadCustChart(); }
+
+function renderRevCustChart(){
+  const reps=getRepsArr().filter(r=>hasData(r)); if(!reps.length) return;
+  const wrap=document.getElementById('revCustWrap'), rep=custRevRep?reps.find(r=>r.name===custRevRep):null;
+  if(chartInstances['chartRevCust']) chartInstances['chartRevCust'].destroy();
+  if(rep){
+    const cadD=rep.customers.revenue_cad, usdD=rep.customers.revenue_usd;
+    const combined={}; [...Object.keys(cadD),...Object.keys(usdD)].forEach(c=>{ combined[c]=(cadD[c]||0)+(usdD[c]||0); });
+    const entries=Object.entries(combined).sort((a,b)=>b[1]-a[1]);
+    wrap.style.height=Math.max(220,entries.length*44+60)+'px';
+    chartInstances['chartRevCust']=new Chart(document.getElementById('chartRevCust'),{type:'bar',
+      data:{labels:entries.map(([k])=>k),datasets:[{data:entries.map(([,v])=>v),backgroundColor:entries.map((_,i)=>CUST_PAL[i%CUST_PAL.length]),borderRadius:4,borderSkipped:false}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#8b90a0',font:{size:11},callback:v=>'$'+Math.round(v).toLocaleString()},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#f0f2f7',font:{size:12}},grid:{display:false}}}}});
+  } else {
+    wrap.style.height='300px';
+    const labels=reps.map(r=>r.name.split(' ')[1]);
+    const allC=[...new Set(reps.flatMap(r=>[...Object.keys(r.customers.revenue_cad),...Object.keys(r.customers.revenue_usd)].filter(c=>c!=='Other')))];
+    const ds=allC.map((c,ci)=>({label:c,data:reps.map(r=>((r.customers.revenue_cad[c]||0)+(r.customers.revenue_usd[c]||0))),backgroundColor:CUST_PAL[ci%CUST_PAL.length]+'cc',borderRadius:0}));
+    ds.push({label:'Other',data:reps.map(r=>((r.customers.revenue_cad['Other']||0)+(r.customers.revenue_usd['Other']||0))),backgroundColor:'#555a6e88',borderRadius:0});
+    chartInstances['chartRevCust']=new Chart(document.getElementById('chartRevCust'),{type:'bar',data:{labels,datasets:ds},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{stacked:true,ticks:{color:'#8b90a0',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'}},y:{stacked:true,ticks:{color:'#8b90a0',font:{size:11},callback:v=>'$'+Math.round(v).toLocaleString()},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+  }
+}
+function renderLoadCustChart(){
+  const reps=getRepsArr().filter(r=>hasData(r)); if(!reps.length) return;
+  const wrap=document.getElementById('loadCustWrap'), rep=custLoadRep?reps.find(r=>r.name===custLoadRep):null;
+  if(chartInstances['chartLoadCust']) chartInstances['chartLoadCust'].destroy();
+  if(rep){
+    const entries=Object.entries(rep.customers.loads).sort((a,b)=>b[1]-a[1]);
+    wrap.style.height=Math.max(220,entries.length*44+60)+'px';
+    chartInstances['chartLoadCust']=new Chart(document.getElementById('chartLoadCust'),{type:'bar',
+      data:{labels:entries.map(([k])=>k),datasets:[{data:entries.map(([,v])=>v),backgroundColor:entries.map((_,i)=>CUST_PAL[i%CUST_PAL.length]),borderRadius:4,borderSkipped:false}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#8b90a0',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#f0f2f7',font:{size:12}},grid:{display:false}}}}});
+  } else {
+    wrap.style.height='300px';
+    const labels=reps.map(r=>r.name.split(' ')[1]);
+    const allC=[...new Set(reps.flatMap(r=>Object.keys(r.customers.loads).filter(c=>c!=='Other')))];
+    const ds=allC.map((c,ci)=>({label:c,data:reps.map(r=>r.customers.loads[c]||0),backgroundColor:CUST_PAL[ci%CUST_PAL.length]+'cc',borderRadius:0}));
+    ds.push({label:'Other',data:reps.map(r=>r.customers.loads['Other']||0),backgroundColor:'#555a6e88',borderRadius:0});
+    chartInstances['chartLoadCust']=new Chart(document.getElementById('chartLoadCust'),{type:'bar',data:{labels,datasets:ds},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{stacked:true,ticks:{color:'#8b90a0',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'}},y:{stacked:true,ticks:{color:'#8b90a0',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+  }
+}
+function renderCharts(){
+  const reps=getRepsArr().filter(r=>hasData(r)); if(!reps.length) return;
+  const labels=reps.map(r=>r.name.split(' ')[1]), colors=reps.map(r=>repColor(r.name));
+  function mkBar(id,vals,fmtFn){
+    if(chartInstances[id]) chartInstances[id].destroy();
+    chartInstances[id]=new Chart(document.getElementById(id),{type:'bar',
+      data:{labels,datasets:[{data:vals,backgroundColor:colors,borderRadius:5,borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#8b90a0',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#8b90a0',font:{size:11},callback:fmtFn},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+  }
+  mkBar('chartRevenue',reps.map(r=>totRev(r)),v=>'$'+Math.round(v).toLocaleString());
+  mkBar('chartGP',reps.map(r=>totGP(r)),v=>'$'+Math.round(v).toLocaleString());
+  mkBar('chartLoads',reps.map(r=>r.loads),v=>v);
+  mkBar('chartQuota',reps.map(r=>pct(totRev(r),r.quota)),v=>v+'%');
+  buildRepFilterRow('revCustFilter',custRevRep,'selectRevCustRep');
+  buildRepFilterRow('loadCustFilter',custLoadRep,'selectLoadCustRep');
+  renderRevCustChart(); renderLoadCustChart();
+}
+
+// ── Trend ─────────────────────────────────────────────────────────
+let activeReps=new Set();
+function getMonthsSorted(){ return Object.keys(monthlyData).sort((a,b)=>{ const[am,ay]=a.split(' '),[bm,by]=b.split(' '); return parseInt(ay)!==parseInt(by)?parseInt(ay)-parseInt(by):MONTHS.indexOf(am)-MONTHS.indexOf(bm); }); }
+function getAllRepNames(){ const n=new Set(); Object.values(monthlyData).forEach(d=>Object.keys(d).forEach(r=>n.add(r))); return [...n]; }
+function buildTrendToggles(){
+  const reps=getAllRepNames(), cont=document.getElementById('trendToggles');
+  if(activeReps.size===0) reps.forEach(r=>activeReps.add(r));
+  cont.innerHTML=reps.map(r=>`<span class="rep-toggle${activeReps.has(r)?' on':''}" style="border-color:${repColor(r)};color:${repColor(r)}" onclick="toggleRep('${r.replace(/'/g,"\\'")}')"> ${r.split(' ')[1]}</span>`).join('');
+}
+function toggleRep(name){ if(activeReps.has(name)) activeReps.delete(name); else activeReps.add(name); buildTrendToggles(); renderTrendCharts(); }
+function renderTrendCharts(){
+  const months=getMonthsSorted(), reps=getAllRepNames().filter(r=>activeReps.has(r));
+  buildTrendToggles();
+  function mkTrend(id,getVal,fmtFn){
+    if(chartInstances[id]) chartInstances[id].destroy();
+    const datasets=reps.map(r=>{ const color=repColor(r);
+      return {label:r.split(' ')[1],data:months.map(m=>{ const md=monthlyData[m]; return md&&md[r]?getVal(md[r]):null; }),
+        borderColor:color,backgroundColor:color+'33',pointBackgroundColor:color,pointRadius:4,tension:0.3,fill:false,borderWidth:2}; });
+    chartInstances[id]=new Chart(document.getElementById(id),{type:'line',data:{labels:months,datasets},
+      options:{responsive:true,maintainAspectRatio:false,spanGaps:true,plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#8b90a0',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#8b90a0',font:{size:11},callback:fmtFn},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+  }
+  mkTrend('chartTrend',r=>totRev(r),v=>'$'+Math.round(v).toLocaleString());
+  mkTrend('chartTrendGP',r=>totGP(r),v=>'$'+Math.round(v).toLocaleString());
+  mkTrend('chartTrendLoads',r=>r.loads||0,v=>v);
+}
+
+// ── Tab switching ─────────────────────────────────────────────────
+let activeView='leaderboard';
+function switchTab(view,el){
+  activeView=view;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
+  ['leaderboard','reps','charts','trend'].forEach(v=>document.getElementById('view-'+v).style.display=v===view?'block':'none');
+  if(view==='charts') setTimeout(renderCharts,50);
+  if(view==='trend'){ buildTrendToggles(); setTimeout(renderTrendCharts,50); }
+}
+
+// ── Import Modal ──────────────────────────────────────────────────
+let queuedFiles=[], parsedHeaders=[], allRows=[];
+function openImportModal(){ queuedFiles=[]; parsedHeaders=[]; allRows=[]; pendingWorkbook=null; pendingFilename=''; selectedSheetName='';
+  document.getElementById('filesQueued').innerHTML='';
+  document.getElementById('sheetPicker').style.display='none';
+  document.getElementById('colMapSection').style.display='none';
+  document.getElementById('importError').style.display='none';
+  document.getElementById('importSuccess').style.display='none';
+  document.getElementById('importBtn').disabled=true;
+  document.getElementById('quotaMonthLabel').textContent=currentMonth;
+  document.getElementById('importOverlay').classList.add('open'); }
+function closeImportModal(){ document.getElementById('importOverlay').classList.remove('open'); }
+function onDragOver(e){ e.preventDefault(); document.getElementById('dropZone').classList.add('drag-over'); }
+function onDragLeave(){ document.getElementById('dropZone').classList.remove('drag-over'); }
+function onDrop(e){ e.preventDefault(); document.getElementById('dropZone').classList.remove('drag-over'); handleFiles(e.dataTransfer.files); }
+function onFileSelect(e){ handleFiles(e.target.files); e.target.value=''; }
+// Stores the loaded workbook so the user can pick a sheet
+let pendingWorkbook=null, pendingFilename='', selectedSheetName='';
+
+function handleFiles(files){ [...files].forEach(f=>{ if(!f.name.match(/\.(xlsx|xls)$/i)){ showImportError(`"${f.name}" is not an Excel file (.xlsx or .xls).`); return; } const reader=new FileReader(); reader.onload=e=>openSheetPicker(f.name,e.target.result); reader.readAsArrayBuffer(f); }); }
+
+function openSheetPicker(fname,arrayBuffer){
+  try {
+    // Always reset picker state before processing a new file
+    selectedSheetName='';
+    document.querySelectorAll('.sheet-btn').forEach(b=>b.classList.remove('selected'));
+    document.getElementById('loadSheetBtn').disabled=true;
+    const wb=XLSX.read(arrayBuffer,{type:'array',cellDates:true});
+    pendingWorkbook=wb; pendingFilename=fname;
+    // If only one sheet, skip picker and load directly
+    const usableSheets=wb.SheetNames.filter(sn=>{ const s=wb.Sheets[sn]; if(!s['!ref']) return false; const range=XLSX.utils.decode_range(s['!ref']); return range.e.r>=1; });
+    if(usableSheets.length===1){
+      selectedSheetName=usableSheets[0];
+      loadSelectedSheet();
+      return;
+    }
+    // Multiple sheets — show picker
+    document.getElementById('sheetPickerFile').textContent=`File: ${fname} — ${usableSheets.length} sheets found. Pick one to import:`;
+    document.getElementById('sheetBtnGrid').innerHTML=usableSheets.map(sn=>{
+      const s=wb.Sheets[sn];
+      const rows=XLSX.utils.sheet_to_json(s,{header:1,defval:''}).length;
+      return `<button class="sheet-btn" onclick="selectSheet('${sn.replace(/'/g,"\'")}')" id="sheetbtn_${sn.replace(/[^a-zA-Z0-9]/g,'_')}">${sn}<span class="sheet-row-count">${rows} rows</span></button>`;
+    }).join('');
+    document.getElementById('loadSheetBtn').disabled=true;
+    document.getElementById('sheetPicker').style.display='block';
+    document.getElementById('importError').style.display='none';
+  } catch(err){
+    showImportError(`Error reading "${fname}": ${err.message}`);
+  }
+}
+
+function selectSheet(sheetName){
+  selectedSheetName=sheetName;
+  // Highlight selected
+  document.querySelectorAll('.sheet-btn').forEach(b=>b.classList.remove('selected'));
+  const safeId=sheetName.replace(/[^a-zA-Z0-9]/g,'_');
+  const btn=document.getElementById('sheetbtn_'+safeId);
+  if(btn) btn.classList.add('selected');
+  document.getElementById('loadSheetBtn').disabled=false;
+}
+
+function loadSelectedSheet(){
+  if(!pendingWorkbook||!selectedSheetName) return;
+  const wb=pendingWorkbook, fname=pendingFilename, sheetName=selectedSheetName;
+  try {
+    const ws=wb.Sheets[sheetName];
+    if(!ws){ showImportError(`Sheet "${sheetName}" not found.`); return; }
+    const rawRows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'});
+    // Find header row — first row where >3 cells are non-empty
+    let headerIdx=0;
+    for(let i=0;i<Math.min(rawRows.length,5);i++){
+      const nonEmpty=rawRows[i].filter(c=>c&&c.toString().trim()).length;
+      if(nonEmpty>3){ headerIdx=i; break; }
+    }
+    const headers=rawRows[headerIdx].map(h=>h?h.toString().trim():'');
+    const dataRows=rawRows.slice(headerIdx+1).filter(r=>r.some(c=>c&&c.toString().trim()));
+    if(!dataRows.length){ showImportError(`"${fname}" — sheet "${sheetName}" has no data rows.`); return; }
+    const fileKey=`${fname} · ${sheetName}`;
+    headers.forEach(h=>{ if(h&&!parsedHeaders.includes(h)) parsedHeaders.push(h); });
+    dataRows.forEach(row=>{ const obj={_file:fileKey}; headers.forEach((h,i)=>{ if(h) obj[h]=row[i]!=null?row[i].toString().trim():''; }); allRows.push(obj); });
+    queuedFiles.push(fileKey);
+    // Hide picker, clear all pending state so same file can be re-uploaded
+    document.getElementById('sheetPicker').style.display='none';
+    document.getElementById('sheetBtnGrid').innerHTML='';
+    selectedSheetName=''; pendingWorkbook=null; pendingFilename='';
+    // Reset file input so browser triggers onchange even for the same filename
+    const fi=document.getElementById('fileInput'); fi.value='';
+    renderFileQueue(); refreshColMapDropdowns(); autoDetectColumns();
+    document.getElementById('colMapSection').style.display='block';
+    document.getElementById('importBtn').disabled=false;
+    document.getElementById('importError').style.display='none';
+  } catch(err){
+    showImportError(`Error loading sheet "${sheetName}": ${err.message}`);
+  }
+}
+function renderFileQueue(){ document.getElementById('filesQueued').innerHTML=queuedFiles.map((f,i)=>`<div class="file-item"><div><div class="file-item-name">${f}</div><div class="file-item-meta">${allRows.filter(r=>r._file===f).length} rows</div></div><span class="file-item-remove" onclick="removeFile(${i})">✕</span></div>`).join(''); }
+function removeFile(i){ const fname=queuedFiles[i]; allRows=allRows.filter(r=>r._file!==fname); queuedFiles.splice(i,1);
+  parsedHeaders=[]; allRows.forEach(r=>Object.keys(r).filter(k=>k!=='_file').forEach(k=>{ if(!parsedHeaders.includes(k)) parsedHeaders.push(k); }));
+  renderFileQueue(); refreshColMapDropdowns();
+  if(!queuedFiles.length){ document.getElementById('colMapSection').style.display='none'; document.getElementById('importBtn').disabled=true; } }
+function refreshColMapDropdowns(){
+  const opts=['-- skip --',...parsedHeaders].map(h=>`<option value="${h}">${h}</option>`).join('');
+  ['mapRep','mapDiv','mapRev','mapGP','mapCust','mapLoads','mapCurrency'].forEach(id=>{ const sel=document.getElementById(id), cur=sel.value; sel.innerHTML=opts; if(parsedHeaders.includes(cur)) sel.value=cur; });
+}
+function autoDetectColumns(){
+  const guesses={mapRep:['rep','salesperson','sales rep','rep name','employee','agent','account manager','customerprofile salesrep'],mapDiv:['division','branch','div','department','warehouse'],mapRev:['revenue','invoice','amount','charge amount','customerinvoicetransportationtotal','total revenue'],mapGP:['gp','gross profit','profit','margin','invoiced loadmargin','profit (cad)'],mapCust:['customer','account','client','bill to','customer name'],mapLoads:['loads','load count','shipments','wo_number','document','load number'],mapCurrency:['currency','load currency','currency isocode']};
+  Object.entries(guesses).forEach(([selId,terms])=>{ const sel=document.getElementById(selId); if(sel.value&&sel.value!=='-- skip --') return; const match=parsedHeaders.find(h=>terms.some(t=>h.toLowerCase().replace(/\s+/g,'').includes(t.replace(/\s+/g,'')))); if(match) sel.value=match; });
+  buildQuotaInputs();
+}
+function buildQuotaInputs(){
+  const repCol=document.getElementById('mapRep').value;
+  if(!repCol||repCol==='-- skip --'){ document.getElementById('quotaInputs').innerHTML='<div style="font-size:12px;color:var(--text3)">Map the Rep column first.</div>'; return; }
+  const repNames=[...new Set(allRows.map(r=>r[repCol]).filter(Boolean))].sort();
+  const existing=quotaStore[currentMonth]||{};
+  document.getElementById('quotaInputs').innerHTML=repNames.map(n=>{ const safe=n.replace(/"/g,'&quot;'); return `<div style="display:flex;flex-direction:column;gap:3px"><div style="font-size:11px;color:var(--text2)">${n}</div><input id="quota_${safe}" style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:6px 10px;border-radius:7px;font-family:'DM Mono',monospace;font-size:12px;width:100%" type="text" placeholder="e.g. 400000" value="${existing[n]||''}"></div>`; }).join('');
+}
+function showImportError(msg){ const el=document.getElementById('importError'); el.textContent=msg; el.style.display='block'; }
+function showImportSuccess(msg){ const el=document.getElementById('importSuccess'); el.textContent=msg; el.style.display='block'; }
+function processImport(){
+  document.getElementById('importError').style.display='none'; document.getElementById('importSuccess').style.display='none';
+  if(!allRows.length){ showImportError('No data loaded.'); return; }
+  const col={rep:document.getElementById('mapRep').value,div:document.getElementById('mapDiv').value,rev:document.getElementById('mapRev').value,gp:document.getElementById('mapGP').value,cust:document.getElementById('mapCust').value,loads:document.getElementById('mapLoads').value,currency:document.getElementById('mapCurrency').value};
+  if(!col.rep||col.rep==='-- skip --'){ showImportError('Map the Rep Name column.'); return; }
+  if(!col.rev||col.rev==='-- skip --'){ showImportError('Map the Revenue column.'); return; }
+  const agg={};
+  const divMap={PGUTX:'PGU',PLXLB:'PLX',PSLCA:'PSL',PMXME:'PMX',PSCCA:'PSC',PMQMO:'PMQ'};
+
+  // Canonical name map — every known variation → standard full name
+  const NAME_MAP={
+    // Austin Spilotro
+    'austin':'Austin Spilotro','AUSTIN':'Austin Spilotro',
+    'Austin':'Austin Spilotro','austin spilotro':'Austin Spilotro',
+    'AUSTIN SPILOTRO':'Austin Spilotro',
+    // Luke Macleod
+    'luke':'Luke Macleod','LUKE':'Luke Macleod',
+    'Luke':'Luke Macleod','luke macleod':'Luke Macleod',
+    'LUKE MACLEOD':'Luke Macleod','Luke MacLeod':'Luke Macleod',
+    'luke macLeod':'Luke Macleod',
+    // Sid Shahi
+    'sid':'Sid Shahi','SID':'Sid Shahi',
+    'Sid':'Sid Shahi','sid shahi':'Sid Shahi',
+    'SID SHAHI':'Sid Shahi',
+    // Anthony Aguanno
+    'anthony':'Anthony Aguanno','ANTHONY':'Anthony Aguanno',
+    'anthony aguanno':'Anthony Aguanno','ANTHONY AGUANNO':'Anthony Aguanno',
+    // Luis Garza
+    'luis':'Luis Garza','LUIS':'Luis Garza',
+    'luis garza':'Luis Garza','LUIS GARZA':'Luis Garza',
+    // Sonny Pannicia
+    'sonny':'Sonny Pannicia','SONNY':'Sonny Pannicia',
+    'sonny pannicia':'Sonny Pannicia','SONNY PANNICIA':'Sonny Pannicia',
+  };
+
+  // Names to skip entirely — house accounts, managers, non-team members
+  const SKIP_NAMES=new Set([
+    'house','HOUSE','House','house account','HOUSE ACCOUNT','House Account',
+    'key','KEY','Key','key account','KEY ACCOUNT','Key Account',
+    'geoffrey','GEOFFREY','Geoffrey','geoffrey lewis','GEOFFREY LEWIS','Geoffrey Lewis',
+    'geoffry','GEOFFRY','Geoffry','geoffry lewis','GEOFFRY LEWIS','Geoffry Lewis',
+    'sam','SAM','Sam','sam yuon','SAM YUON','Sam Yuon',
+    'denis','DENIS','Denis','denis pomerleau','DENIS POMERLEAU','Denis Pomerleau',
+    'marco','MARCO','Marco','marco petruzzi','MARCO PETRUZZI','Marco Petruzzi',
+  ]);
+
+  allRows.forEach(row=>{
+    const rawName=(row[col.rep]||'').trim(); if(!rawName) return;
+    // Skip house/manager accounts
+    if(SKIP_NAMES.has(rawName)||SKIP_NAMES.has(rawName.toLowerCase())) return;
+    // Normalise to canonical name, fall back to title-cased raw name
+    const repName=NAME_MAP[rawName]||NAME_MAP[rawName.toLowerCase()]||
+      rawName.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(' ');
+    const divRaw=(col.div!=='-- skip --'?(row[col.div]||'UNKNOWN'):'UNKNOWN').trim().toUpperCase();
+    const div=divMap[divRaw]||divRaw.slice(0,3);
+    const rev=parseFloat((row[col.rev]||'0').replace(/[$,]/g,''))||0;
+    const gp=col.gp!=='-- skip --'?parseFloat((row[col.gp]||'0').replace(/[$,]/g,''))||0:0;
+    const cust=(col.cust!=='-- skip --'?(row[col.cust]||'Other').trim():'Other');
+    const currency=(col.currency!=='-- skip --'?(row[col.currency]||'USD').trim().toUpperCase():'USD');
+    if(!agg[repName]) agg[repName]={revenue_cad:0,revenue_usd:0,gp_cad:0,gp_usd:0,loads:0,quota:0,transload_loads:0,transload_rev_usd:0,transload_rev_cad:0,transload_commission:0,divisions:{},customers:{revenue_cad:{},revenue_usd:{},loads:{}}};
+    const r=agg[repName];
+    const isTransloadFile=document.getElementById('isTransload').checked;
+    if(currency==='CAD'){ r.revenue_cad+=rev; if(!isTransloadFile) r.gp_cad+=gp; } else { r.revenue_usd+=rev; if(!isTransloadFile) r.gp_usd+=gp; }
+    r.loads+=1;
+    if(isTransloadFile){ r.transload_loads+=1; if(currency==='CAD') r.transload_rev_cad+=rev; else r.transload_rev_usd+=rev; r.transload_commission+=gp; }
+    if(!r.divisions[div]) r.divisions[div]={revenue_cad:0,revenue_usd:0,gp_cad:0,gp_usd:0,loads:0};
+    const dv=r.divisions[div];
+    if(currency==='CAD'){ dv.revenue_cad+=rev; if(!isTransloadFile) dv.gp_cad+=gp; } else { dv.revenue_usd+=rev; if(!isTransloadFile) dv.gp_usd+=gp; }
+    dv.loads+=1;
+    if(!r.customers.revenue_cad[cust]){ r.customers.revenue_cad[cust]=0; r.customers.revenue_usd[cust]=0; r.customers.loads[cust]=0; }
+    if(currency==='CAD') r.customers.revenue_cad[cust]+=rev; else r.customers.revenue_usd[cust]+=rev;
+    r.customers.loads[cust]+=1;
+  });
+  if(!Object.keys(agg).length){ showImportError('No valid rows found.'); return; }
+  const quotas={};
+  Object.keys(agg).forEach(n=>{ const safe=n.replace(/"/g,'&quot;'); const inp=document.getElementById(`quota_${safe}`); const q=inp?parseFloat((inp.value||'').replace(/[$,]/g,'')):NaN; quotas[n]=isNaN(q)?(quotaStore[currentMonth]?.[n]||0):q; });
+  if(!monthlyData[currentMonth]) monthlyData[currentMonth]={};
+  if(!quotaStore[currentMonth]) quotaStore[currentMonth]={};
+
+  // Merge into existing data for this month rather than overwriting
+  // so multiple file imports accumulate correctly
+  Object.entries(agg).forEach(([name,data])=>{
+    const quota=quotas[name]||quotaStore[currentMonth][name]||0;
+    const ex=monthlyData[currentMonth][name];
+    if(!ex){
+      // New rep for this month — just write it
+      monthlyData[currentMonth][name]={...data,quota};
+    } else {
+      // Merge numerics
+      ex.revenue_cad=(ex.revenue_cad||0)+(data.revenue_cad||0);
+      ex.revenue_usd=(ex.revenue_usd||0)+(data.revenue_usd||0);
+      ex.gp_cad=(ex.gp_cad||0)+(data.gp_cad||0);
+      ex.gp_usd=(ex.gp_usd||0)+(data.gp_usd||0);
+      ex.loads=(ex.loads||0)+(data.loads||0);
+      ex.transload_loads=(ex.transload_loads||0)+(data.transload_loads||0);
+      ex.transload_rev_cad=(ex.transload_rev_cad||0)+(data.transload_rev_cad||0);
+      ex.transload_rev_usd=(ex.transload_rev_usd||0)+(data.transload_rev_usd||0);
+      ex.transload_commission=(ex.transload_commission||0)+(data.transload_commission||0);
+      if(quota>0) ex.quota=quota;
+      // Merge divisions
+      Object.entries(data.divisions||{}).forEach(([div,dv])=>{
+        if(!ex.divisions[div]) ex.divisions[div]={revenue_cad:0,revenue_usd:0,gp_cad:0,gp_usd:0,loads:0};
+        ex.divisions[div].revenue_cad+=dv.revenue_cad||0;
+        ex.divisions[div].revenue_usd+=dv.revenue_usd||0;
+        ex.divisions[div].gp_cad+=dv.gp_cad||0;
+        ex.divisions[div].gp_usd+=dv.gp_usd||0;
+        ex.divisions[div].loads+=dv.loads||0;
+      });
+      // Merge customers
+      ['revenue_cad','revenue_usd','loads'].forEach(field=>{
+        Object.entries(data.customers[field]||{}).forEach(([cust,val])=>{
+          ex.customers[field][cust]=(ex.customers[field][cust]||0)+val;
+        });
+      });
+    }
+    quotaStore[currentMonth][name]=quota;
+  });
+  showImportSuccess(`✓ ${allRows.length.toLocaleString()} rows imported → ${Object.keys(agg).length} reps for ${currentMonth}.`);
+  document.getElementById('importBtn').disabled=true;
+  setTimeout(()=>{ closeImportModal(); renderAll(); },1200);
+}
+
+// ── Boot ──────────────────────────────────────────────────────────
+function renderAll(){ updateSummary(); renderLeaderboard(); renderRepCards(); if(activeView==='charts') setTimeout(renderCharts,50); if(activeView==='trend'){ buildTrendToggles(); setTimeout(renderTrendCharts,50); } }
+document.addEventListener('DOMContentLoaded',()=>{ buildMonthSelect(); renderAll(); });
+
+</script>
+</body>
+</html>
